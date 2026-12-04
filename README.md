@@ -2,6 +2,8 @@
 
 ![claude-statusline demo](assets/demo.gif)
 
+![claude-statusline costs summary](assets/costs.gif)
+
 A colour-coded status line for [Claude Code](https://claude.com/claude-code), written in Go with no dependencies. It shows where you are, which model and effort level you use, how much the session costs, and how close you are to your limits. It also keeps a local ledger of what each day cost, per machine.
 
 ```
