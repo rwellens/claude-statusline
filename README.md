@@ -21,7 +21,7 @@ Each piece is a coloured pill. Green is fine, orange is a warning, red is critic
 
 ## Install
 
-You need Go 1.22 or later. Once the repository is public:
+You need Go 1.22 or later:
 
 ```sh
 go install github.com/rwellens/claude-statusline@latest
@@ -148,6 +148,10 @@ go vet ./...
 
 The parsers for `ps`, `vm_stat`, `/proc/meminfo` and `/proc/stat` are plain functions with tests, so they run on any platform. Platform code lives in `sysinfo_darwin.go`, `sysinfo_linux.go` and `sysinfo_other.go`.
 
+## Author
+
+Created and maintained by [Renaud Wellens](https://github.com/rwellens).
+
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+MIT, copyright Renaud Wellens. See [LICENSE](LICENSE).
