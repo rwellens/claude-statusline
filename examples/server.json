@@ -1,0 +1,4 @@
+{
+  "machine": { "label": "server", "color": "#E67E22" },
+  "segments": ["machine", "time", "dir", "git", "model", "cpu", "ram", "cost"]
+}

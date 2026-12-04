@@ -1,0 +1,4 @@
+{
+  "theme": "stealth",
+  "segments": ["time", "dir", "git", "model", "context", "cost", "quota"]
+}

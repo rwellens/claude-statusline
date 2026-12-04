@@ -1,0 +1,61 @@
+// Command claude-statusline draws a colour-coded status line for Claude Code
+// and keeps a local ledger of what each session costs.
+package main
+
+import (
+	"fmt"
+	"io"
+	"os"
+	"time"
+)
+
+const version = "0.1.0"
+
+const usage = `claude-statusline ` + version + `
+
+Usage:
+  claude-statusline            read Claude Code's JSON on stdin, print the status line
+  claude-statusline costs [N]  spend per day and machine, last N days (default 7)
+  claude-statusline version
+  claude-statusline help
+
+Configuration: $CLAUDE_STATUSLINE_CONFIG, or ~/.config/claude-statusline/config.json
+`
+
+func main() {
+	if len(os.Args) > 1 {
+		switch os.Args[1] {
+		case "costs":
+			os.Exit(runCosts(os.Args[2:], os.Stdout, os.Stderr))
+		case "version", "-v", "--version":
+			fmt.Println(version)
+			return
+		case "help", "-h", "--help":
+			fmt.Print(usage)
+			return
+		default:
+			fmt.Fprintf(os.Stderr, "unknown command %q\n\n%s", os.Args[1], usage)
+			os.Exit(2)
+		}
+	}
+	os.Exit(runStatusLine(os.Stdin, os.Stdout, os.Stderr))
+}
+
+func runStatusLine(stdin io.Reader, stdout, stderr io.Writer) int {
+	in := readInput(stdin)
+
+	cfg, err := LoadConfig(configPath())
+	if err != nil {
+		fmt.Fprintln(stderr, "claude-statusline:", err)
+	}
+
+	now := time.Now()
+	if cfg.Costs.Ledger {
+		if err := recordCost(cfg.Costs.Dir, cfg.MachineName(), in, now); err != nil {
+			fmt.Fprintln(stderr, "claude-statusline: cost ledger:", err)
+		}
+	}
+
+	fmt.Fprint(stdout, Render(cfg, in, now, sampleSystem()))
+	return 0
+}
