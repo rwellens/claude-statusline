@@ -36,6 +36,7 @@ type Colors struct {
 	AccentText string `json:"accent_text"`
 	Pill       string `json:"pill"`
 	PillText   string `json:"pill_text"`
+	ModelText  string `json:"model_text"`
 	Git        string `json:"git"`
 	GitText    string `json:"git_text"`
 	Ok         string `json:"ok"`
@@ -135,6 +136,10 @@ func (c *Config) resolve() error {
 	if c.Colors.AccentText == "" && c.Colors.Accent != "" {
 		c.Colors.AccentText = contrastText(c.Colors.Accent)
 	}
+	// The model name takes the accent colour as text, on the dark model pill.
+	if c.Colors.ModelText == "" && c.Colors.Accent != "" {
+		c.Colors.ModelText = c.Colors.Accent
+	}
 	c.Colors.fillFrom(preset)
 
 	if c.Costs.Dir == "" {
@@ -155,6 +160,7 @@ func (c *Colors) fillFrom(p Colors) {
 	fill(&c.AccentText, p.AccentText)
 	fill(&c.Pill, p.Pill)
 	fill(&c.PillText, p.PillText)
+	fill(&c.ModelText, p.ModelText)
 	fill(&c.Git, p.Git)
 	fill(&c.GitText, p.GitText)
 	fill(&c.Ok, p.Ok)

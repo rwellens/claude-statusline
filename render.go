@@ -8,13 +8,20 @@ import (
 	"time"
 )
 
-// pill is one coloured block of the status line.
+// pill is one coloured block of the status line. tail, if set, is appended in
+// the same colours but not bold (the effort level after the model name).
 type pill struct {
 	text, bg, fg string
+	tail         string
 }
 
 func (p pill) render() string {
-	return ansiBold + colorSeq(48, p.bg) + colorSeq(38, p.fg) + " " + p.text + " " + ansiReset
+	bg, fg := colorSeq(48, p.bg), colorSeq(38, p.fg)
+	out := ansiBold + bg + fg + " " + p.text
+	if p.tail != "" {
+		out += ansiReset + bg + fg + p.tail
+	}
+	return out + " " + ansiReset
 }
 
 // Render builds the status line from the configured segments, in order.
@@ -34,15 +41,15 @@ func segment(name string, cfg Config, in Input, now time.Time, sys SystemStats) 
 	switch name {
 	case "machine":
 		if cfg.Machine.Label != "" {
-			return []pill{{cfg.Machine.Label, c.Accent, c.AccentText}}
+			return []pill{{text: cfg.Machine.Label, bg: c.Accent, fg: c.AccentText}}
 		}
 	case "time":
-		return []pill{{now.Format("15:04"), c.Accent, c.AccentText}}
+		return []pill{{text: now.Format("15:04"), bg: c.Accent, fg: c.AccentText}}
 	case "dir":
-		return []pill{{shortPath(in.Dir()), c.Pill, c.PillText}}
+		return []pill{{text: shortPath(in.Dir()), bg: c.Pill, fg: c.PillText}}
 	case "git":
 		if b := gitBranch(in.Dir()); b != "" {
-			return []pill{{"⎇ " + b, c.Git, c.GitText}}
+			return []pill{{text: "⎇ " + b, bg: c.Git, fg: c.GitText}}
 		}
 	case "model":
 		return []pill{modelPill(cfg, in)}
@@ -73,11 +80,11 @@ func segment(name string, cfg Config, in Input, now time.Time, sys SystemStats) 
 func levelPill(text string, value float64, t Threshold, c Colors) pill {
 	switch {
 	case value >= t.Crit:
-		return pill{text, c.Crit, c.CritText}
+		return pill{text: text, bg: c.Crit, fg: c.CritText}
 	case value >= t.Warn:
-		return pill{text, c.Warn, c.WarnText}
+		return pill{text: text, bg: c.Warn, fg: c.WarnText}
 	default:
-		return pill{text, c.Ok, c.OkText}
+		return pill{text: text, bg: c.Ok, fg: c.OkText}
 	}
 }
 
@@ -87,14 +94,18 @@ func modelPill(cfg Config, in Input) pill {
 	if name == "" {
 		name = "Claude"
 	}
-	label := name
-	if in.Effort.Level != "" {
-		label += " · " + in.Effort.Level
-	}
 	if cfg.Pricey.matches(name, in.Effort.Level) {
-		return pill{"⚠ " + label, c.Warn, c.WarnText}
+		label := name
+		if in.Effort.Level != "" {
+			label += " · " + in.Effort.Level
+		}
+		return pill{text: "⚠ " + label, bg: c.Warn, fg: c.WarnText}
 	}
-	return pill{label, c.Pill, c.PillText}
+	p := pill{text: name, bg: c.Pill, fg: c.ModelText}
+	if in.Effort.Level != "" {
+		p.tail = " · " + in.Effort.Level
+	}
+	return p
 }
 
 // quotaPills shows the 5-hour and 7-day windows. Once a window passes its warning

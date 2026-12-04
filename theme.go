@@ -12,7 +12,8 @@ var themes = map[string]Colors{
 	"vibrant": {
 		Accent: "#585858", AccentText: "#bcbcbc",
 		Pill: "#303030", PillText: "#ffffff",
-		Git: "#5f00af", GitText: "#ffffff",
+		ModelText: "#8a8a8a",
+		Git:       "#5f00af", GitText: "#ffffff",
 		Ok: "#27ae60", OkText: "#000000",
 		Warn: "#f39c12", WarnText: "#000000",
 		Crit: "#e74c3c", CritText: "#ffffff",
@@ -20,7 +21,8 @@ var themes = map[string]Colors{
 	"stealth": {
 		Accent: "#121212", AccentText: "#8a8a8a",
 		Pill: "#303030", PillText: "#d0d0d0",
-		Git: "#303030", GitText: "#d0d0d0",
+		ModelText: "#d0d0d0",
+		Git:       "#303030", GitText: "#d0d0d0",
 		Ok: "#303030", OkText: "#d0d0d0",
 		Warn: "#303030", WarnText: "#ffff00",
 		Crit: "#303030", CritText: "#ff5f5f",
