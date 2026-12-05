@@ -1,5 +1,5 @@
-// Command claude-statusline draws a colour-coded status line for Claude Code
-// and keeps a local ledger of what each session costs.
+// Command agent-statusline draws a colour-coded status line for Claude Code
+// and Codex, and keeps a local ledger of what each session costs.
 package main
 
 import (
@@ -9,19 +9,22 @@ import (
 	"time"
 )
 
-const version = "0.2.0"
+const (
+	name    = "agent-statusline"
+	version = "0.2.0"
+)
 
-const usage = `claude-statusline ` + version + `
+const usage = name + ` ` + version + `
 
 Usage:
-  claude-statusline            read Claude Code's JSON on stdin, print the status line
-  claude-statusline costs [N]  spend per day and machine, last N days (default 7)
-  claude-statusline codex      run the Codex status line provider (MCP over stdio)
-  claude-statusline codex costs [N]  same as costs, for Codex threads
-  claude-statusline version
-  claude-statusline help
+  agent-statusline                    read Claude Code's JSON on stdin, print the status line
+  agent-statusline costs [N]          spend per day and machine, last N days (default 7)
+  agent-statusline codex              run the Codex status line provider (MCP over stdio)
+  agent-statusline codex costs [N]    same as costs, for Codex threads
+  agent-statusline version
+  agent-statusline help
 
-Configuration: $CLAUDE_STATUSLINE_CONFIG, or ~/.config/claude-statusline/config.json
+Configuration: $AGENT_STATUSLINE_CONFIG, or ~/.config/agent-statusline/config.json
 `
 
 func main() {
@@ -53,13 +56,13 @@ func runStatusLine(stdin io.Reader, stdout, stderr io.Writer) int {
 
 	cfg, err := LoadConfig(configPath())
 	if err != nil {
-		fmt.Fprintln(stderr, "claude-statusline:", err)
+		fmt.Fprintln(stderr, name+":", err)
 	}
 
 	now := time.Now()
 	if cfg.Costs.Ledger {
 		if err := recordCost(cfg.Costs.Dir, cfg.MachineName(), in, now); err != nil {
-			fmt.Fprintln(stderr, "claude-statusline: cost ledger:", err)
+			fmt.Fprintln(stderr, name+": cost ledger:", err)
 		}
 	}
 

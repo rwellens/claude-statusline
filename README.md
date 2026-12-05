@@ -1,24 +1,25 @@
-# claude-statusline
+# agent-statusline
 
-![claude-statusline demo](assets/demo.gif)
+![agent-statusline demo](assets/demo.gif)
 
-![claude-statusline costs summary](assets/costs.gif)
+![agent-statusline costs summary](assets/costs.gif)
 
-A colour-coded status line for [Claude Code](https://claude.com/claude-code), written in Go with no dependencies. It shows where you are, which model and effort level you use, how much the session costs, and how close you are to your limits. It also keeps a local ledger of what each day cost, per machine.
+A colour-coded status line for coding agents in the terminal, [Claude Code](https://claude.com/claude-code) and [Codex](https://github.com/openai/codex), written in Go with no dependencies. It shows where you are, which model and effort level you use, how much the session costs, and how close you are to your limits, with the same pills in both tools. It also keeps a local ledger of what each day cost, per machine.
 
-The same binary also draws this line in the [Codex](https://github.com/openai/codex) CLI footer, with the same pills and colours. See [Codex](#codex).
+Formerly `claude-statusline`: the old config file, variable and ledger are still read when the new ones are absent.
 
 ```
- laptop  14:05  ~/projects/api  ⎇ main  Opus 5.5 · medium  cpu 12%  mem 55%  ctx 34%  ≈$1.23  5h 42%  7d 18%
+ Claude  laptop  14:05  ~/projects/api  ⎇ main  Opus 5.5 · medium  cpu 12%  mem 55%  ctx 34%  ≈$1.23  5h 42%  7d 18%
 ```
 
 Each piece is a coloured pill. Green is fine, orange is a warning, red is critical. Each machine can have its own accent colour, so you see at a glance which computer a session runs on.
 
 ## Features
 
+- **Which agent**: the first pill names the tool, Claude in Claude's orange, Codex in white, so two identical lines never get mixed up.
 - **Per-machine identity**: a label and an accent colour, with the text colour picked for contrast.
 - **Two themes**: `vibrant` (coloured pills) and `stealth` (grey and quiet, for work machines).
-- **Session cost**: Claude Code's API-equivalent cost, coloured by threshold, with a local ledger you can summarise with `claude-statusline costs`.
+- **Session cost**: Claude Code's API-equivalent cost, coloured by threshold, with a local ledger you can summarise with `agent-statusline costs`.
 - **Quotas**: 5-hour and 7-day windows, with the time left before reset once you pass the warning level.
 - **Pricey settings**: a warning pill when you run a model or effort level that burns quota fast. Both lists are configurable.
 - **Thresholds**: warning and critical levels for CPU, memory, context, quotas and cost.
@@ -30,15 +31,15 @@ Each piece is a coloured pill. Green is fine, orange is a warning, red is critic
 You need Go 1.22 or later:
 
 ```sh
-go install github.com/rwellens/claude-statusline@latest
+go install github.com/rwellens/agent-statusline@latest
 ```
 
 Or from a checkout:
 
 ```sh
-git clone https://github.com/rwellens/claude-statusline
-cd claude-statusline
-go build -o ~/.local/bin/claude-statusline .
+git clone https://github.com/rwellens/agent-statusline
+cd agent-statusline
+go build -o ~/.local/bin/agent-statusline .
 ```
 
 Then point Claude Code at it in `~/.claude/settings.json`:
@@ -47,7 +48,7 @@ Then point Claude Code at it in `~/.claude/settings.json`:
 {
   "statusLine": {
     "type": "command",
-    "command": "claude-statusline"
+    "command": "agent-statusline"
   }
 }
 ```
@@ -56,26 +57,26 @@ The binary must be on your `PATH`, or give Claude Code its full path.
 
 ## Codex
 
-Codex 0.174 and later can hand its footer to a status line provider, a small MCP server over stdio. `claude-statusline codex` is one: it reads the thread snapshot Codex sends about once a second and returns the same pills, with the same text, colours and thresholds as in Claude Code.
+Codex 0.174 and later can hand its footer to a status line provider, a small MCP server over stdio. `agent-statusline codex` is one: it reads the thread snapshot Codex sends about once a second and returns the same pills, with the same text, colours and thresholds as in Claude Code.
 
 1. In Codex, enable **Custom status line** in `/experimental`, then restart it.
 2. Register the provider, with the binary's absolute path:
 
    ```sh
-   codex mcp add claude-statusline -- ~/go/bin/claude-statusline codex
+   codex mcp add agent-statusline -- ~/go/bin/agent-statusline codex
    ```
 
-3. Start a new conversation, open `/statusline`, choose **Choose a status line provider** and select **claude-statusline**.
+3. Start a new conversation, open `/statusline`, choose **Choose a status line provider** and select **agent-statusline**.
 
 It reads the same configuration file as Claude Code, so both lines share the machine label, theme and segments. Set `CODEX_STATUSLINE_CONFIG` to give Codex its own file.
 
 What comes from Codex: model and reasoning level (shown as the effort), directory, context use, thread cost, and the 5-hour and weekly windows of the `codex` rate limit. Machine, time, Git branch, CPU and memory are read locally, as in Claude Code. A field Codex leaves out (the cost, on some plans) simply hides its pill.
 
-Codex threads go to their own ledger, a `codex/` folder inside the configured ledger directory, so Claude Code totals stay unchanged. `claude-statusline codex costs [N]` prints it.
+Codex threads go to their own ledger, a `codex/` folder inside the configured ledger directory, so Claude Code totals stay unchanged. `agent-statusline codex costs [N]` prints it.
 
 ## Configuration
 
-The file is `~/.config/claude-statusline/config.json` by default. Set `CLAUDE_STATUSLINE_CONFIG` to use another path. Keys you leave out keep their defaults, so a config can be as short as one line.
+The file is `~/.config/agent-statusline/config.json` by default. Set `AGENT_STATUSLINE_CONFIG` to use another path. Keys you leave out keep their defaults, so a config can be as short as one line.
 
 ### Per machine
 
@@ -85,7 +86,7 @@ Each machine has its own config file, so each one can have its own colour and la
 - [`examples/server.json`](examples/server.json): an orange label, and no context or quota pills.
 - [`examples/work.json`](examples/work.json): the stealth theme, with no label.
 
-To set one up, copy an example to `~/.config/claude-statusline/config.json`, then change `label` and `color`. Each machine keeps its own file, so the same dotfiles repository can hold one file per host and link the right one on each machine.
+To set one up, copy an example to `~/.config/agent-statusline/config.json`, then change `label` and `color`. Each machine keeps its own file, so the same dotfiles repository can hold one file per host and link the right one on each machine.
 
 ### Reference
 
@@ -94,7 +95,7 @@ To set one up, copy an example to `~/.config/claude-statusline/config.json`, the
   "theme": "vibrant",
   "machine": { "label": "laptop", "color": "#0796BA" },
   "colors": { "accent": "#585858" },
-  "segments": ["machine", "time", "dir", "git", "model", "cpu", "ram", "context", "cost", "quota"],
+  "segments": ["agent", "machine", "time", "dir", "git", "model", "cpu", "ram", "context", "cost", "quota"],
   "thresholds": {
     "cpu":     { "warn": 50, "crit": 80 },
     "ram":     { "warn": 80, "crit": 90 },
@@ -115,12 +116,13 @@ To set one up, copy an example to `~/.config/claude-statusline/config.json`, the
 | `segments` | Pills to show, in this order. Remove a name to hide it. |
 | `thresholds` | Warning and critical levels, in percent. |
 | `costs.ledger` | Record spend locally (see below). |
-| `costs.dir` | Where the ledger lives. Default: `$XDG_STATE_HOME/claude-statusline/costs`, usually `~/.local/state/claude-statusline/costs`. |
+| `costs.dir` | Where the ledger lives. Default: `$XDG_STATE_HOME/agent-statusline/costs`, usually `~/.local/state/agent-statusline/costs`. |
 | `costs.warn_usd`, `costs.crit_usd` | Cost colour thresholds, in USD. |
 | `pricey.efforts` | Effort levels that get the warning pill. |
 | `pricey.models` | Model name fragments that get the warning pill, case-insensitive. |
+| `agents.claude`, `agents.codex` | `label` and `color` of the agent pill. Defaults: `Claude` on `#d97757`, `Codex` on `#ffffff`. Give only one of the two to keep the other default. |
 
-Segment names: `machine`, `time`, `dir`, `git`, `model`, `cpu`, `ram`, `context`, `cost`, `quota`.
+Segment names: `agent`, `machine`, `time`, `dir`, `git`, `model`, `cpu`, `ram`, `context`, `cost`, `quota`.
 
 A bad config file does not break the status line. The defaults are used and the error goes to stderr.
 
@@ -128,7 +130,7 @@ A bad config file does not break the status line. The defaults are used and the 
 
 Claude Code reports a running cost for each session, counting subagents, at API-equivalent prices. On a subscription you are not billed that amount. It is still a useful measure of how much work a session does, and of which machine does most of it.
 
-On each refresh, claude-statusline books the change since the previous refresh on today's date. It writes one JSON file per session to `costs/sessions/`:
+On each refresh, agent-statusline books the change since the previous refresh on today's date. It writes one JSON file per session to `costs/sessions/`:
 
 ```json
 {
@@ -145,8 +147,8 @@ On each refresh, claude-statusline books the change since the previous refresh o
 Then:
 
 ```sh
-claude-statusline costs      # last 7 days, one column per machine
-claude-statusline costs 30   # last 30 days
+agent-statusline costs      # last 7 days, one column per machine
+agent-statusline costs 30   # last 30 days
 ```
 
 ```

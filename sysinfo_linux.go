@@ -30,7 +30,7 @@ func sampleLinuxCPU() (float64, bool) {
 		return 0, false
 	}
 
-	cache := filepath.Join(os.TempDir(), fmt.Sprintf("claude-statusline-cpu-%d", os.Getuid()))
+	cache := filepath.Join(os.TempDir(), fmt.Sprintf("agent-statusline-cpu-%d", os.Getuid()))
 	var pct float64
 	if prev, err := os.ReadFile(cache); err == nil {
 		var pt, pi uint64

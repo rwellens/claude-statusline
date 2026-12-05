@@ -8,6 +8,8 @@ import (
 // Input is the JSON Claude Code writes to the status line command on stdin.
 // Only the fields used here are declared. Pointers mark values that may be absent.
 type Input struct {
+	// Agent is "claude" for Claude Code's JSON, "codex" for a Codex snapshot.
+	Agent     string `json:"-"`
 	SessionID string `json:"session_id"`
 	Cwd       string `json:"cwd"`
 	Workspace struct {
@@ -44,6 +46,7 @@ func readInput(r io.Reader) Input {
 	if data, err := io.ReadAll(r); err == nil {
 		_ = json.Unmarshal(data, &in)
 	}
+	in.Agent = "claude"
 	return in
 }
 

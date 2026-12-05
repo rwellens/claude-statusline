@@ -20,6 +20,19 @@ type Config struct {
 	Thresholds Thresholds `json:"thresholds"`
 	Costs      Costs      `json:"costs"`
 	Pricey     Pricey     `json:"pricey"`
+	// Agents styles the "agent" pill, keyed by agent: claude, codex.
+	Agents map[string]AgentStyle `json:"agents"`
+}
+
+// AgentStyle is the label and colour of the pill that names the agent.
+type AgentStyle struct {
+	Label string `json:"label"`
+	Color string `json:"color"`
+}
+
+var defaultAgents = map[string]AgentStyle{
+	"claude": {Label: "Claude", Color: "#d97757"},
+	"codex":  {Label: "Codex", Color: "#ffffff"},
 }
 
 // Machine identifies the computer. Each machine can have its own config file.
@@ -77,7 +90,7 @@ type Pricey struct {
 
 // Segments lists the pills in display order. Remove a name to hide it.
 var defaultSegments = []string{
-	"machine", "time", "dir", "git", "model", "cpu", "ram", "context", "cost", "quota",
+	"agent", "machine", "time", "dir", "git", "model", "cpu", "ram", "context", "cost", "quota",
 }
 
 func defaultConfig() Config {
@@ -142,6 +155,22 @@ func (c *Config) resolve() error {
 	}
 	c.Colors.fillFrom(preset)
 
+	agents := map[string]AgentStyle{}
+	for k, v := range defaultAgents {
+		agents[k] = v
+	}
+	for k, v := range c.Agents {
+		d := agents[k]
+		if v.Label != "" {
+			d.Label = v.Label
+		}
+		if v.Color != "" {
+			d.Color = v.Color
+		}
+		agents[k] = d
+	}
+	c.Agents = agents
+
 	if c.Costs.Dir == "" {
 		c.Costs.Dir = defaultLedgerDir()
 	} else {
@@ -199,16 +228,35 @@ func (p Pricey) matches(model, effort string) bool {
 	return false
 }
 
-// configPath is $CLAUDE_STATUSLINE_CONFIG, else $XDG_CONFIG_HOME/claude-statusline/config.json.
+// legacyName is the project's name before 0.2.0. Its variable, config file
+// and ledger are still read when the new ones are absent.
+const legacyName = "claude-statusline"
+
+// configPath is $AGENT_STATUSLINE_CONFIG (or the older $CLAUDE_STATUSLINE_CONFIG),
+// else $XDG_CONFIG_HOME/agent-statusline/config.json.
 func configPath() string {
-	if p := os.Getenv("CLAUDE_STATUSLINE_CONFIG"); p != "" {
-		return expandHome(p)
+	for _, env := range []string{"AGENT_STATUSLINE_CONFIG", "CLAUDE_STATUSLINE_CONFIG"} {
+		if p := os.Getenv(env); p != "" {
+			return expandHome(p)
+		}
 	}
-	return filepath.Join(xdgDir("XDG_CONFIG_HOME", ".config"), "claude-statusline", "config.json")
+	base := xdgDir("XDG_CONFIG_HOME", ".config")
+	return withLegacy(filepath.Join(base, name, "config.json"), filepath.Join(base, legacyName, "config.json"))
 }
 
 func defaultLedgerDir() string {
-	return filepath.Join(xdgDir("XDG_STATE_HOME", filepath.Join(".local", "state")), "claude-statusline", "costs")
+	base := xdgDir("XDG_STATE_HOME", filepath.Join(".local", "state"))
+	return withLegacy(filepath.Join(base, name, "costs"), filepath.Join(base, legacyName, "costs"))
+}
+
+// withLegacy returns current, unless only the pre-0.2.0 path exists.
+func withLegacy(current, legacy string) string {
+	if _, err := os.Stat(current); err != nil {
+		if _, err := os.Stat(legacy); err == nil {
+			return legacy
+		}
+	}
+	return current
 }
 
 func xdgDir(env, fallback string) string {

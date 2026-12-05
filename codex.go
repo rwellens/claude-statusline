@@ -20,7 +20,7 @@ import (
 	"time"
 )
 
-const codexStatusURI = "ui://claude-statusline/footer"
+const codexStatusURI = "ui://agent-statusline/footer"
 
 // codexState holds the fields of Codex's StatuslineState used here.
 type codexState struct {
@@ -91,14 +91,14 @@ func codexRPC(method string, params json.RawMessage, now time.Time) (any, bool) 
 		return map[string]any{
 			"protocolVersion": "2025-06-18",
 			"capabilities":    map[string]any{"tools": map[string]any{}, "resources": map[string]any{}},
-			"serverInfo":      map[string]any{"name": "claude-statusline", "version": version},
+			"serverInfo":      map[string]any{"name": name, "version": version},
 		}, true
 	case "ping":
 		return map[string]any{}, true
 	case "tools/list":
 		return map[string]any{"tools": []any{map[string]any{
 			"name":        "statusline",
-			"title":       "claude-statusline",
+			"title":       name,
 			"description": "Colour-coded machine, directory, model, load, context, cost and quota pills.",
 			"inputSchema": map[string]any{"type": "object", "properties": map[string]any{}},
 			"_meta": map[string]any{"openai/ui": map[string]any{"entrypoints": []any{
@@ -143,6 +143,7 @@ func codexFooter(s codexState, now time.Time) any {
 // codexInput maps Codex's snapshot onto the Claude Code input the segments read.
 func codexInput(s codexState) Input {
 	var in Input
+	in.Agent = "codex"
 	in.SessionID = s.Thread.ID
 	in.Cwd = s.Thread.Workspace.Cwd
 	in.Model.DisplayName = s.Thread.Model.DisplayName

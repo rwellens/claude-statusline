@@ -39,6 +39,8 @@ func segment(name string, cfg Config, in Input, now time.Time, sys SystemStats) 
 	c := cfg.Colors
 	t := cfg.Thresholds
 	switch name {
+	case "agent":
+		return agentPill(cfg, in)
 	case "machine":
 		if cfg.Machine.Label != "" {
 			return []pill{{text: cfg.Machine.Label, bg: c.Accent, fg: c.AccentText}}
@@ -74,6 +76,20 @@ func segment(name string, cfg Config, in Input, now time.Time, sys SystemStats) 
 		return quotaPills(cfg, in, now)
 	}
 	return nil
+}
+
+// agentPill names the tool the line runs in, in its own colour, so Claude
+// Code and Codex never look alike. The stealth theme keeps a grey pill and
+// uses the colour for the text.
+func agentPill(cfg Config, in Input) []pill {
+	st, ok := cfg.Agents[in.Agent]
+	if !ok || st.Label == "" {
+		return nil
+	}
+	if cfg.Theme == "stealth" {
+		return []pill{{text: st.Label, bg: cfg.Colors.Pill, fg: st.Color}}
+	}
+	return []pill{{text: st.Label, bg: st.Color, fg: contrastText(st.Color)}}
 }
 
 // levelPill colours a pill by how far value has gone past its thresholds.

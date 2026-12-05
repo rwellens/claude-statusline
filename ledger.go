@@ -136,7 +136,7 @@ func runCosts(args []string, codex bool, stdout, stderr io.Writer) int {
 	if len(args) > 0 {
 		n, err := strconv.Atoi(args[0])
 		if err != nil || n < 1 {
-			fmt.Fprintln(stderr, "usage: claude-statusline costs [days]")
+			fmt.Fprintln(stderr, "usage: "+name+" costs [days]")
 			return 2
 		}
 		days = n
@@ -144,7 +144,7 @@ func runCosts(args []string, codex bool, stdout, stderr io.Writer) int {
 
 	cfg, err := LoadConfig(configPath())
 	if err != nil {
-		fmt.Fprintln(stderr, "claude-statusline:", err)
+		fmt.Fprintln(stderr, name+":", err)
 	}
 	if codex {
 		cfg.Costs.Dir = codexLedgerDir(cfg)
@@ -155,7 +155,7 @@ func runCosts(args []string, codex bool, stdout, stderr io.Writer) int {
 	}
 	l, err := loadLedger(cfg.Costs.Dir)
 	if err != nil {
-		fmt.Fprintln(stderr, "claude-statusline:", err)
+		fmt.Fprintln(stderr, name+":", err)
 		return 1
 	}
 

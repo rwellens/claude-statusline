@@ -1,4 +1,4 @@
 {
   "theme": "stealth",
-  "segments": ["time", "dir", "git", "model", "context", "cost", "quota"]
+  "segments": ["agent", "time", "dir", "git", "model", "context", "cost", "quota"]
 }

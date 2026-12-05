@@ -84,3 +84,32 @@ func TestMissingFileIsNotAnError(t *testing.T) {
 		t.Errorf("theme = %q", cfg.Theme)
 	}
 }
+
+func TestConfigPathFallsBackToLegacyName(t *testing.T) {
+	t.Setenv("AGENT_STATUSLINE_CONFIG", "")
+	t.Setenv("CLAUDE_STATUSLINE_CONFIG", "")
+	base := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", base)
+	current := filepath.Join(base, "agent-statusline", "config.json")
+	legacy := filepath.Join(base, "claude-statusline", "config.json")
+	if got := configPath(); got != current {
+		t.Fatalf("nothing on disk: %s, want %s", got, current)
+	}
+	if err := os.MkdirAll(filepath.Dir(legacy), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(legacy, []byte("{}"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := configPath(); got != legacy {
+		t.Fatalf("only the legacy file: %s, want %s", got, legacy)
+	}
+	t.Setenv("CLAUDE_STATUSLINE_CONFIG", "/x/old.json")
+	if got := configPath(); got != "/x/old.json" {
+		t.Fatalf("legacy variable: %s", got)
+	}
+	t.Setenv("AGENT_STATUSLINE_CONFIG", "/x/new.json")
+	if got := configPath(); got != "/x/new.json" {
+		t.Fatalf("new variable wins: %s", got)
+	}
+}

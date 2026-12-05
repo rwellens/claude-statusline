@@ -119,3 +119,29 @@ func TestShortPath(t *testing.T) {
 		t.Errorf("empty path: got %q", got)
 	}
 }
+
+func TestAgentPill(t *testing.T) {
+	cfg := testConfig(t, func(c *Config) {
+		c.Agents = map[string]AgentStyle{"codex": {Color: "#10a37f"}}
+	})
+	if p := agentPill(cfg, Input{Agent: "claude"}); len(p) != 1 || p[0].text != "Claude" || p[0].bg != "#d97757" {
+		t.Errorf("claude %+v", p)
+	}
+	// An override of the colour alone keeps the default label.
+	if p := agentPill(cfg, Input{Agent: "codex"}); len(p) != 1 || p[0].text != "Codex" || p[0].bg != "#10a37f" {
+		t.Errorf("codex %+v", p)
+	}
+	if p := agentPill(cfg, Input{Agent: "other"}); p != nil {
+		t.Errorf("unknown agent %+v", p)
+	}
+	stealth := testConfig(t, func(c *Config) { c.Theme = "stealth" })
+	if p := agentPill(stealth, Input{Agent: "claude"}); p[0].bg != stealth.Colors.Pill || p[0].fg != "#d97757" {
+		t.Errorf("stealth %+v", p)
+	}
+}
+
+func TestReadInputIsClaude(t *testing.T) {
+	if in := readInput(strings.NewReader(`{}`)); in.Agent != "claude" {
+		t.Errorf("agent %q", in.Agent)
+	}
+}
