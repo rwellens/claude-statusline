@@ -6,6 +6,8 @@
 
 A colour-coded status line for [Claude Code](https://claude.com/claude-code), written in Go with no dependencies. It shows where you are, which model and effort level you use, how much the session costs, and how close you are to your limits. It also keeps a local ledger of what each day cost, per machine.
 
+The same binary also draws this line in the [Codex](https://github.com/openai/codex) CLI footer, with the same pills and colours. See [Codex](#codex).
+
 ```
  laptop  14:05  ~/projects/api  ⎇ main  Opus 5.5 · medium  cpu 12%  mem 55%  ctx 34%  ≈$1.23  5h 42%  7d 18%
 ```
@@ -51,6 +53,25 @@ Then point Claude Code at it in `~/.claude/settings.json`:
 ```
 
 The binary must be on your `PATH`, or give Claude Code its full path.
+
+## Codex
+
+Codex 0.174 and later can hand its footer to a status line provider, a small MCP server over stdio. `claude-statusline codex` is one: it reads the thread snapshot Codex sends about once a second and returns the same pills, with the same text, colours and thresholds as in Claude Code.
+
+1. In Codex, enable **Custom status line** in `/experimental`, then restart it.
+2. Register the provider, with the binary's absolute path:
+
+   ```sh
+   codex mcp add claude-statusline -- ~/go/bin/claude-statusline codex
+   ```
+
+3. Start a new conversation, open `/statusline`, choose **Choose a status line provider** and select **claude-statusline**.
+
+It reads the same configuration file as Claude Code, so both lines share the machine label, theme and segments. Set `CODEX_STATUSLINE_CONFIG` to give Codex its own file.
+
+What comes from Codex: model and reasoning level (shown as the effort), directory, context use, thread cost, and the 5-hour and weekly windows of the `codex` rate limit. Machine, time, Git branch, CPU and memory are read locally, as in Claude Code. A field Codex leaves out (the cost, on some plans) simply hides its pill.
+
+Codex threads go to their own ledger, a `codex/` folder inside the configured ledger directory, so Claude Code totals stay unchanged. `claude-statusline codex costs [N]` prints it.
 
 ## Configuration
 

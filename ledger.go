@@ -129,8 +129,9 @@ func loadLedger(dir string) (ledger, error) {
 	return l, nil
 }
 
-// runCosts prints spend per day and per machine for the last N days.
-func runCosts(args []string, stdout, stderr io.Writer) int {
+// runCosts prints spend per day and per machine for the last N days, from the
+// Claude Code ledger or, with codex, from the Codex one.
+func runCosts(args []string, codex bool, stdout, stderr io.Writer) int {
 	days := 7
 	if len(args) > 0 {
 		n, err := strconv.Atoi(args[0])
@@ -144,6 +145,9 @@ func runCosts(args []string, stdout, stderr io.Writer) int {
 	cfg, err := LoadConfig(configPath())
 	if err != nil {
 		fmt.Fprintln(stderr, "claude-statusline:", err)
+	}
+	if codex {
+		cfg.Costs.Dir = codexLedgerDir(cfg)
 	}
 	if !cfg.Costs.Ledger {
 		fmt.Fprintln(stdout, "The cost ledger is disabled (costs.ledger is false).")
@@ -184,7 +188,11 @@ func runCosts(args []string, stdout, stderr io.Writer) int {
 	}
 
 	fmt.Fprintf(stdout, "\nLast %d days: %s. All time: %s.\n", days, usd(sum), usd(l.allTime))
-	fmt.Fprintln(stdout, "Amounts are API-equivalent estimates from Claude Code, not what a subscription bills.")
+	source := "Claude Code"
+	if codex {
+		source = "Codex"
+	}
+	fmt.Fprintf(stdout, "Amounts are API-equivalent estimates from %s, not what a subscription bills.\n", source)
 	return 0
 }
 

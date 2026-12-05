@@ -9,13 +9,15 @@ import (
 	"time"
 )
 
-const version = "0.1.1"
+const version = "0.2.0"
 
 const usage = `claude-statusline ` + version + `
 
 Usage:
   claude-statusline            read Claude Code's JSON on stdin, print the status line
   claude-statusline costs [N]  spend per day and machine, last N days (default 7)
+  claude-statusline codex      run the Codex status line provider (MCP over stdio)
+  claude-statusline codex costs [N]  same as costs, for Codex threads
   claude-statusline version
   claude-statusline help
 
@@ -26,7 +28,12 @@ func main() {
 	if len(os.Args) > 1 {
 		switch os.Args[1] {
 		case "costs":
-			os.Exit(runCosts(os.Args[2:], os.Stdout, os.Stderr))
+			os.Exit(runCosts(os.Args[2:], false, os.Stdout, os.Stderr))
+		case "codex":
+			if len(os.Args) > 2 && os.Args[2] == "costs" {
+				os.Exit(runCosts(os.Args[3:], true, os.Stdout, os.Stderr))
+			}
+			os.Exit(runCodexProvider(os.Stdin, os.Stdout))
 		case "version", "-v", "--version":
 			fmt.Println(version)
 			return
